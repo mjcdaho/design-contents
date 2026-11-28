@@ -3,14 +3,25 @@
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 
+  /* ---------- 공용 프레임 스케줄러 (성능)
+     스크롤·리사이즈마다 rAF 한 번만 돌리고, 모든 모듈의 '읽기'를 먼저 한 뒤 '쓰기'를 한다.
+     → 한 프레임 안에서 레이아웃 계산이 여러 번 반복되는 것(강제 리플로우)을 막는다. ---------- */
+  const FT = []; let ftRaf = 0;
+  const runFrame = () => {
+    ftRaf = 0;
+    const outs = FT.map(t => (t.r ? t.r() : undefined));
+    FT.forEach((t, i) => { if (t.w) t.w(outs[i]); });
+  };
+  const kickFrame = () => { if (!ftRaf) ftRaf = requestAnimationFrame(runFrame); };
+  const onFrame = (r, w) => { FT.push({ r, w }); kickFrame(); };
+  addEventListener('scroll', kickFrame, { passive: true });
+  addEventListener('resize', kickFrame);
+  const docH = { sh: 0, ch: 0 };
+
   /* ---------- 상단 진행바 ---------- */
   const bar = $('.progress');
-  const onScroll = () => {
-    const h = document.documentElement;
-    const max = h.scrollHeight - h.clientHeight;
-    bar.style.transform = 'scaleX(' + (max > 0 ? h.scrollTop / max : 0) + ')';
-  };
-  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  onFrame(() => { const h = document.documentElement; const max = h.scrollHeight - h.clientHeight; return max > 0 ? h.scrollTop / max : 0; },
+          v => { bar.style.transform = 'scaleX(' + v + ')'; });
 
   /* ---------- 등장 모션 ---------- */
   /* ---------- 스크롤 진입 준비 ----------
@@ -50,7 +61,7 @@
       if (c.hasAttribute('data-split')) return;
       c.classList.add('rv'); c.style.setProperty('--dl', (0.18 * k).toFixed(2) + 's'); targets.add(c);
     }));
-    add('.exp'); add('.frame-im');
+    add('.exp'); add('.frame-im'); add('.ov'); $$('.pcard2').forEach(el => { el.setAttribute('data-scrub', ''); targets.add(el); });
   }
   $$('[data-stagger]').forEach(g => targets.add(g));
   const revealEls = Array.from(targets);
@@ -170,10 +181,20 @@
       document.head.appendChild(sc);
     });
     /* 서버·배포 환경: 원본 product.glb → 실패하면 내장본 / 더블클릭(file://): 바로 내장본 */
-    const load = location.protocol === 'file:'
-      ? loadEmbedded()
-      : viewer.load('./assets/models/product.glb', p => { fill.style.width = Math.round(p * 100) + '%'; }).catch(loadEmbedded);
-    load.then(ready).catch(err => showError('3D 모델을 불러오지 못했습니다.<br><small>' + err.message + '</small>'));
+    /* PF-3: 3D 모델은 02 섹션이 가까워질 때(화면 약 1.5개 앞) 불러와, 첫 화면 연출과 겹치지 않게 함 */
+    let started = false;
+    const startLoad = () => {
+      if (started) return; started = true;
+      const load = location.protocol === 'file:'
+        ? loadEmbedded()
+        : viewer.load('./assets/models/product.glb', p => { fill.style.width = Math.round(p * 100) + '%'; }).catch(loadEmbedded);
+      load.then(ready).catch(err => showError('3D 모델을 불러오지 못했습니다.<br><small>' + err.message + '</small>'));
+    };
+    if ('IntersectionObserver' in window) {
+      const gio = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { gio.disconnect(); startLoad(); } }, { rootMargin: '150% 0px' });
+      gio.observe($('#viewer'));
+      setTimeout(startLoad, 6000);              /* 스크롤하지 않아도 첫 화면 연출 뒤에는 미리 준비 */
+    } else startLoad();
 
     $$('[data-view]').forEach(b => {
       if (b.classList.contains('part')) return;
@@ -297,17 +318,6 @@
   if (tb && !RM) { counts.forEach(el => el.textContent = '0'); tb.addEventListener('revealed', () => setTimeout(runCount, 350), { once: true }); }
 
   /* 큰 외곽선 번호 · 히어로 이미지: 아주 약한 패럴랙스 */
-  const bigno = $('.bigno'), heroImgWrap = $('.car .frame');
-  if (!RM) {
-    let ticking = false;
-    const par = () => {
-      const y = scrollY;
-      if (bigno) bigno.style.transform = 'translate3d(0,' + (y * -0.12).toFixed(1) + 'px,0)';
-      if (heroImgWrap && y < innerHeight * 1.4) $$('.slide img', heroImgWrap).forEach(im => im.style.translate = '0 ' + (y * 0.06).toFixed(1) + 'px');
-      ticking = false;
-    };
-    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(par); } }, { passive: true });
-  }
 
   const fine = matchMedia('(pointer: fine)').matches;
   /* 마그네틱 버튼: 포인터 쪽으로 살짝 끌려옴 */
@@ -326,9 +336,13 @@
   if (fine && !RM) {
     const cur = $('#cur'), ring = $('#ring');
     let mx = -100, my = -100, rx = -100, ry = -100;
-    addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; cur.style.transform = 'translate(' + mx + 'px,' + my + 'px)'; }, { passive: true });
-    const loop = () => { rx += (mx - rx) * 0.16; ry += (my - ry) * 0.16; ring.style.transform = 'translate(' + rx.toFixed(1) + 'px,' + ry.toFixed(1) + 'px)'; requestAnimationFrame(loop); };
-    loop();
+    let curRaf = 0;
+    addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; cur.style.transform = 'translate(' + mx + 'px,' + my + 'px)'; if (!curRaf) curRaf = requestAnimationFrame(loop); }, { passive: true });
+    const loop = () => {
+      rx += (mx - rx) * 0.16; ry += (my - ry) * 0.16;
+      ring.style.transform = 'translate(' + rx.toFixed(1) + 'px,' + ry.toFixed(1) + 'px)';
+      curRaf = (Math.abs(mx - rx) + Math.abs(my - ry) > 0.3) ? requestAnimationFrame(loop) : 0;   /* 도착하면 멈춤 */
+    };
     const HOV = 'a,button,[data-mag],.thumbs button';
     document.addEventListener('pointerover', e => {
       const t = e.target;
@@ -365,13 +379,15 @@
   if (hs) {
     if (RM) { hs.classList.add('is-pop', 'is-copy', 'is-call'); }
     else {
-      let popped = false, raf = 0;
-      const upd = () => {
-        raf = 0;
+      let popped = false;
+      const hsRead = () => {
         const r = hs.getBoundingClientRect();
         const top = ($('.hdr') ? $('.hdr').offsetHeight : 0) + ($('.bar') ? $('.bar').offsetHeight : 0);
         const run = hs.offsetHeight - (innerHeight - top);
-        const p = Math.min(1, Math.max(0, (top - r.top) / Math.max(1, run)));
+        return { p: Math.min(1, Math.max(0, (top - r.top) / Math.max(1, run))), off: r.bottom < 0 || r.top > innerHeight };
+      };
+      const upd = ({ p, off }) => {
+        hs.classList.toggle('hs-off', off);                  /* PF-8: 화면 밖이면 무한 애니메이션 일시정지 */
         hs.style.setProperty('--p', p.toFixed(4));
         hs.style.setProperty('--p2', Math.max(0, (p - 0.3) / 0.7).toFixed(4));
         hs.style.setProperty('--px', Math.max(0, (p - 0.8) / 0.2).toFixed(4));
@@ -381,10 +397,7 @@
         hs.classList.toggle('is-copy', popped && p > 0.14);
         hs.classList.toggle('is-call', popped && p > 0.26);
       };
-      const req = () => { if (!raf) raf = requestAnimationFrame(upd); };
-      addEventListener('scroll', req, { passive: true });
-      addEventListener('resize', req);
-      upd();
+      onFrame(hsRead, upd);
     }
   }
 
@@ -442,92 +455,52 @@
   /* 섹션 위치 표시 · 맨 위로 */
   const snav = $('.snav'), totop = $('.totop');
   const secs = $$('.snav a').map(a => ({ a, el: document.getElementById(a.dataset.sec) })).filter(o => o.el);
-  let navRaf = 0;
-  const navUpd = () => {
-    navRaf = 0;
+  onFrame(() => {
     const heroEl = $('#hero');
     const pastHero = heroEl ? heroEl.getBoundingClientRect().bottom < innerHeight * 0.6 : scrollY > innerHeight;
-    if (snav) snav.classList.toggle('show', pastHero);
-    if (totop) totop.classList.toggle('show', scrollY > innerHeight * 1.2);
     const line = innerHeight * 0.4;
     let cur = null;
     secs.forEach(o => { if (o.el.getBoundingClientRect().top <= line) cur = o; });
+    return { pastHero, cur, top: scrollY > innerHeight * 1.2 };
+  }, ({ pastHero, cur, top }) => {
+    if (snav) snav.classList.toggle('show', pastHero);
+    if (totop) totop.classList.toggle('show', top);
     secs.forEach(o => { const on = o === cur; o.a.classList.toggle('on', on); if (on) o.a.setAttribute('aria-current', 'true'); else o.a.removeAttribute('aria-current'); });
-  };
-  addEventListener('scroll', () => { if (!navRaf) navRaf = requestAnimationFrame(navUpd); }, { passive: true });
-  addEventListener('resize', () => { if (!navRaf) navRaf = requestAnimationFrame(navUpd); });
-  navUpd();
+  });
 
   /* =========================================================
      MOTION LAYER 2 — 스크롤 진행도 기반 연출
      · [data-scrub] : --sp(지나가는 진행도) · --en(들어오는 진행도)
      · [data-fill]  : 읽는 위치만큼 단어가 채워짐
-     · .hx          : 시나리오 가로 스크롤 장면 (넓은 화면)
-     · .plist .pt   : 마우스 방향으로 기울어지는 카드
   ========================================================= */
   const clamp01 = v => Math.min(1, Math.max(0, v));
   const scrubs = $$('[data-scrub]');
   const fills = $$('[data-fill]').map(el => { el.classList.add('fill-on'); return { el, words: $$('.sw>span', el) }; });
-  const hx = $('.hx'), hxPin = hx && $('.hx-pin', hx), hxTrack = hx && $('.hx-track', hx), hxSteps = hx ? $$('.step', hx) : [], hxCount = hx && $('.hx-count b', hx);
-  let hxTravel = 0, hxWide = false;
-  const hxLayout = () => {
-    if (!hx) return;
-    hxWide = innerWidth >= 1081 && !RM;
-    hx.classList.toggle('hx-on', hxWide);
-    if (!hxWide) { hx.style.removeProperty('--hx-h'); hx.style.removeProperty('--hx'); return; }
-    hxTravel = Math.max(0, hxTrack.scrollWidth - innerWidth);
-    const pad = parseFloat(getComputedStyle(hx).paddingTop) || 0;
-    hx.style.setProperty('--hx-h', (pad + hxPin.offsetHeight + hxTravel + innerHeight * 0.15) + 'px');
-  };
-  let lastAct = -1, mRaf = 0;
-  const motion = () => {
-    mRaf = 0;
+  onFrame(() => {
     const vh = innerHeight;
-    scrubs.forEach(el => {
-      const r = el.getBoundingClientRect();
+    return {
+      vh,
+      sc: scrubs.map(el => el.getBoundingClientRect()),
+      fl: fills.map(f => f.el.getBoundingClientRect())
+    };
+  }, ({ vh, sc, fl }) => {
+    scrubs.forEach((el, k) => {
+      const r = sc.at(k);
       if (r.bottom < -vh || r.top > vh * 2) return;
       el.style.setProperty('--sp', clamp01((vh - r.top) / (vh + r.height)).toFixed(4));
       el.style.setProperty('--en', clamp01((vh - r.top) / (vh * 0.7)).toFixed(4));
     });
-    fills.forEach(f => {
-      const r = f.el.getBoundingClientRect();
-      const p = clamp01((vh * 0.88 - r.top) / (r.height + vh * 0.32));
-      const lit = Math.round(p * f.words.length);
-      f.words.forEach((w, k) => w.classList.toggle('lit', k < lit));
+    fills.forEach((f, k) => {
+      const r = fl.at(k);
+      const lit = Math.round(clamp01((vh * 0.88 - r.top) / (r.height + vh * 0.32)) * f.words.length);
+      f.words.forEach((w, n) => w.classList.toggle('lit', n < lit));
     });
-    if (hx && hxWide) {
-      const r = hx.getBoundingClientRect();
-      const pad = parseFloat(getComputedStyle(hx).paddingTop) || 0;
-      const stick = ($('.hdr') ? $('.hdr').offsetHeight : 0) + ($('.bar') ? $('.bar').offsetHeight : 0);
-      const p = hxTravel ? clamp01((stick - (r.top + pad)) / hxTravel) : 0;
-      hx.style.setProperty('--hx', (p * hxTravel).toFixed(1));
-      hx.style.setProperty('--hp', p.toFixed(4));
-      const act = Math.min(hxSteps.length - 1, Math.round(p * (hxSteps.length - 1)));
-      if (act !== lastAct) { lastAct = act; hxSteps.forEach((st, k) => st.classList.toggle('act', k === act)); if (hxCount) rollCount(hxCount, String(act + 1).padStart(2, '0')); }
-    }
-  };
-  const reqMotion = () => { if (!mRaf) mRaf = requestAnimationFrame(motion); };
+  });
   if (RM) { fills.forEach(f => f.words.forEach(w => w.classList.add('lit'))); }
-  addEventListener('scroll', reqMotion, { passive: true });
-  addEventListener('resize', () => { hxLayout(); reqMotion(); });
-  addEventListener('load', () => { hxLayout(); reqMotion(); });
-  hxLayout(); motion();
-
-  /* 포인트 카드: 마우스 방향으로 살짝 기울어짐 */
-  if (fine && !RM) {
-    $$('.plist .pt').forEach(card => {
-      card.addEventListener('pointermove', e => {
-        const r = card.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-        card.style.transform = `perspective(700px) rotateY(${(x * 8).toFixed(2)}deg) rotateX(${(-y * 8).toFixed(2)}deg) translateY(-4px)`;
-      });
-      card.addEventListener('pointerleave', () => { card.style.transform = ''; });
-    });
-  }
+  addEventListener('load', kickFrame);
 
   /* =========================================================
-     시나리오 영상: 누르지 않아도 자동 반복 재생
-     (소리 없음 · 화면에 보일 때 재생, 벗어나면 잠시 멈춰 성능 유지)
+     시나리오 영상: 누르지 않아도 자동 반복 재생 (화면 밖·캐러셀 옆 장면은 일시정지)
   ========================================================= */
   const vids = $$('video.sv');
   const tryPlay = v => { const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); };
@@ -537,70 +510,14 @@
     v.addEventListener('pause', () => v.parentElement.classList.remove('playing'));
   });
   if ('IntersectionObserver' in window) {
-    const vio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) tryPlay(e.target); else e.target.pause(); }), { rootMargin: '200px 400px' });
+    const isSide = v => { const st = v.closest('.step'); return !!(st && st.closest('#scenario') && !st.classList.contains('act')); };
+    const vio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !isSide(e.target)) tryPlay(e.target); else e.target.pause(); }), { rootMargin: '200px 400px' });
     vids.forEach(v => { v.preload = 'auto'; vio.observe(v); });
   } else vids.forEach(tryPlay);
   /* 자동 재생이 막힌 브라우저: 첫 터치·클릭·스크롤 때 다시 시도 */
-  const kick = () => { vids.forEach(v => { if (v.paused) { const r = v.getBoundingClientRect(); if (r.bottom > -200 && r.top < innerHeight + 200) tryPlay(v); } }); };
+  const kick = () => { vids.forEach(v => { if (v.paused && !(v.closest('#scenario .step') && !v.closest('.step.act'))) { const r = v.getBoundingClientRect(); if (r.bottom > -200 && r.top < innerHeight + 200) tryPlay(v); } }); };
   ['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, kick, { once: true, passive: true }));
 
-  /* =========================================================
-     시나리오 넘기기 버튼
-     · 넓은 화면(가로 스크롤 장면): 해당 장면 위치로 페이지를 부드럽게 스크롤
-     · 좁은 화면: 카드 줄을 옆으로 넘김 (손가락으로 밀어도 됨)
-  ========================================================= */
-  if (hx) {
-    const prevB = $('.hx-prev', hx), nextB = $('.hx-next', hx), track = hxTrack, N = hxSteps.length;
-    const stickH = () => ($('.hdr') ? $('.hdr').offsetHeight : 0) + ($('.bar') ? $('.bar').offsetHeight : 0);
-    let curIdx = 0;
-    const setUI = (k, p) => {
-      curIdx = k;
-      prevB.disabled = k <= 0; nextB.disabled = k >= N - 1;
-      if (!hxWide) {
-        hxSteps.forEach((st, j) => st.classList.toggle('act', j === k));
-        if (hxCount) rollCount(hxCount, String(k + 1).padStart(2, '0'));
-        hx.style.setProperty('--hp', p.toFixed(4));
-      }
-    };
-    const goStep = k => {
-      k = Math.max(0, Math.min(N - 1, k));
-      if (hxWide) {
-        const pad = parseFloat(getComputedStyle(hx).paddingTop) || 0;
-        const top = hx.getBoundingClientRect().top + scrollY + pad - stickH();
-        scrollTo({ top: top + hxTravel * k / (N - 1) + 2, behavior: RM ? 'auto' : 'smooth' });
-      } else {
-        const st = hxSteps.at(k), padL = parseFloat(getComputedStyle(track).paddingLeft) || 0;
-        const max = track.scrollWidth - track.clientWidth;
-        track.scrollTo({ left: Math.min(max, st.offsetLeft - padL), behavior: RM ? 'auto' : 'smooth' });
-        if (st.offsetLeft - padL >= max - 4) setTimeout(() => setUI(k, 1), RM ? 0 : 450);
-      }
-    };
-    prevB.addEventListener('click', () => goStep(curIdx - 1));
-    nextB.addEventListener('click', () => goStep(curIdx + 1));
-    /* 현재 장면 추적 */
-    const trackIdx = () => {
-      if (hxWide) {
-        const p = parseFloat(hx.style.getPropertyValue('--hp')) || 0;
-        setUI(Math.min(N - 1, Math.round(p * (N - 1))), p);
-      } else {
-        const max = Math.max(1, track.scrollWidth - track.clientWidth), p = track.scrollLeft / max;
-        const padL = parseFloat(getComputedStyle(track).paddingLeft) || 0;
-        let k = 0, best = Infinity;
-        hxSteps.forEach((st, j) => { const d = Math.abs(st.offsetLeft - padL - track.scrollLeft); if (d < best) { best = d; k = j; } });
-        if (track.scrollLeft >= max - 4) k = Math.max(k, N - 1);
-        setUI(k, p);
-      }
-    };
-    addEventListener('scroll', () => requestAnimationFrame(trackIdx), { passive: true });
-    track.addEventListener('scroll', () => requestAnimationFrame(trackIdx), { passive: true });
-    addEventListener('resize', () => requestAnimationFrame(trackIdx));
-    /* 키보드: 버튼에 초점이 있을 때 ← → */
-    [prevB, nextB].forEach(b => b.addEventListener('keydown', e => {
-      if (e.key === 'ArrowRight') { e.preventDefault(); goStep(curIdx + 1); }
-      if (e.key === 'ArrowLeft') { e.preventDefault(); goStep(curIdx - 1); }
-    }));
-    trackIdx();
-  }
 
   /* =========================================================
      인터페이스 슬라이딩: 숫자 굴림 · 탭 밑줄 · 방향 있는 패널 전환 · 섹션 레일
@@ -628,7 +545,89 @@
   /* 섹션 레일: 페이지 진행도 */
   const snavEl = $('.snav');
   if (snavEl) {
-    const rail = () => { const h = document.documentElement; snavEl.style.setProperty('--np', (h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)).toFixed(4)); };
-    addEventListener('scroll', rail, { passive: true }); rail();
+    onFrame(() => { const h = document.documentElement; return h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight); },
+            v => snavEl.style.setProperty('--np', v.toFixed(4)));
   }
+
+  /* =========================================================
+     시나리오 포커스 캐러셀
+     · 보고 있는 장면은 크게, 이전·다음 장면은 작고 흐리게
+     · 넓은 화면: 화면을 고정한 채 스크롤하면 장면이 넘어감
+     · 모든 화면: 이전/다음 버튼 · 스와이프/드래그 · 키보드 ← →
+  ========================================================= */
+  (function () {
+    const sec = $('#scenario'); if (!sec) return;
+    const pin = $('.hx-pin', sec), view = $('.hx-view', sec), track = $('.hx-track', sec), steps = $$('.step', sec);
+    const prevB = $('.hx-prev', sec), nextB = $('.hx-next', sec), cnt = $('.hx-count b', sec), N = steps.length;
+    const S = 0.66;                       /* 이전·다음 장면 크기 */
+    let idx = 0, W = 0, gap = 0, pinned = false, travel = 0;
+    const stickH = () => ($('.hdr') ? $('.hdr').offsetHeight : 0) + ($('.bar') ? $('.bar').offsetHeight : 0);
+    const layout = () => {
+      pinned = innerWidth >= 1081 && !RM;
+      sec.classList.toggle('fc-pin', pinned);
+      const vw = view.clientWidth;
+      const byH = pinned ? (innerHeight - stickH() - 300) * 16 / 9 : Infinity;
+      W = Math.round(Math.max(260, Math.min(vw * (innerWidth >= 1081 ? 0.56 : 0.8), 860, byH)));
+      gap = Math.round((innerWidth >= 1081 ? 36 : 16) - W * (1 - S) / 2);
+      sec.style.setProperty('--fc-w', W + 'px'); sec.style.setProperty('--fc-gap', gap + 'px');
+      if (pinned) {
+        travel = innerHeight * 0.6 * (N - 1);
+        sec.style.height = (pin.offsetHeight + travel + parseFloat(getComputedStyle(sec).paddingTop)) + 'px';
+      } else sec.style.height = '';
+      place(false);
+    };
+    const place = (anim) => {
+      const vw = view.clientWidth, x = vw / 2 - (idx * (W + gap) + W / 2);
+      track.classList.toggle('fc-noanim', anim === false);
+      track.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`;
+      steps.forEach((st, k) => {
+        st.classList.toggle('act', k === idx); st.classList.toggle('near', Math.abs(k - idx) === 1);
+        st.setAttribute('aria-hidden', String(k !== idx));
+        const v = $('video', st); if (v) { if (k === idx) tryPlay(v); else if (!v.paused) v.pause(); }
+      });
+      prevB.disabled = idx <= 0; nextB.disabled = idx >= N - 1;
+      if (cnt) rollCount(cnt, String(idx + 1).padStart(2, '0'));
+      sec.style.setProperty('--hp', (idx / (N - 1)).toFixed(4));
+      if (anim === false) requestAnimationFrame(() => track.classList.remove('fc-noanim'));
+    };
+    const setIdx = k => { k = Math.max(0, Math.min(N - 1, k)); if (k === idx) return; idx = k; place(true); };
+    const go = k => {
+      k = Math.max(0, Math.min(N - 1, k));
+      if (pinned) {
+        const top = sec.getBoundingClientRect().top + scrollY + parseFloat(getComputedStyle(sec).paddingTop) - stickH();
+        scrollTo({ top: top + travel * k / (N - 1) + 2, behavior: RM ? 'auto' : 'smooth' });
+      } else setIdx(k);
+    };
+    prevB.addEventListener('click', () => go(idx - 1));
+    nextB.addEventListener('click', () => go(idx + 1));
+    sec.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { e.preventDefault(); go(idx + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); go(idx - 1); } });
+    steps.forEach((st, k) => st.addEventListener('click', () => { if (k !== idx) go(k); }));
+    /* 스와이프 · 드래그 */
+    let sx = null, sy = 0, moved = false;
+    view.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; moved = false; });
+    view.addEventListener('pointermove', e => { if (sx !== null && Math.abs(e.clientX - sx) > 8) moved = true; });
+    const up = e => {
+      if (sx === null) return;
+      const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) go(idx + (dx < 0 ? 1 : -1));
+    };
+    view.addEventListener('pointerup', up); view.addEventListener('pointercancel', () => { sx = null; });
+    view.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+    /* 고정 장면: 스크롤 → 장면 번호 */
+    const padTop = () => parseFloat(getComputedStyle(sec).paddingTop) || 0;
+    onFrame(() => pinned ? Math.min(1, Math.max(0, -(sec.getBoundingClientRect().top + padTop() - stickH()) / travel)) : null,
+            p => { if (p === null) return; setIdx(Math.round(p * (N - 1))); sec.style.setProperty('--hp', p.toFixed(4)); });
+    addEventListener('resize', layout); addEventListener('load', layout);
+    layout();
+  })();
+
+  /* 04 포인트 카드: 다음 카드가 덮을수록 뒤 카드가 살짝 작아지고 어두워짐 */
+  (function () {
+    const cards = $$('.pcard2'); if (!cards.length || RM) return;
+    onFrame(() => cards.map(c => c.getBoundingClientRect()),
+            rs => cards.forEach((c, k) => {
+              const a = rs.at(k), b = rs.at(k + 1);
+              c.style.setProperty('--cover', b ? Math.min(1, Math.max(0, 1 - (b.top - a.top) / a.height)).toFixed(3) : 0);
+            }));
+  })();
 })();

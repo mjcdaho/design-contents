@@ -801,3 +801,134 @@ body.down #ring{width:18px;height:18px;margin:-9px 0 0 -9px}
   .gs-slide:not(.on){transform:none;opacity:1}
 }
 .gs-slide img{padding:0!important;mix-blend-mode:normal}
+
+/* =====================================================================
+   01 제품 소개 — 사진 한 장 + 큰 문장 (읽을 글자 최소화)
+   ===================================================================== */
+.ov{position:relative;overflow:hidden;aspect-ratio:16/9;max-height:84vh;width:100%;background:var(--deep);color:#fff}
+.ov-im{position:absolute;inset:0;margin:0;overflow:hidden}
+.ov-im img{width:100%;height:100%;object-fit:cover;object-position:30% 40%;scale:1.06;translate:0 calc((var(--sp,.5) - .5) * -5%);transform:scale(calc(1.06 - var(--en,1) * .06));transform-origin:30% 60%;transition:transform .2s linear}
+.ov-shade{position:absolute;inset:0;background:linear-gradient(270deg,rgba(14,9,26,.9) 0%,rgba(14,9,26,.6) 26%,rgba(14,9,26,0) 44%),linear-gradient(0deg,rgba(14,9,26,.75) 0%,rgba(14,9,26,0) 30%)}
+.ov-lead{position:absolute;right:3.5%;top:12%;width:min(30%,460px);font-size:clamp(26px,3vw,52px);font-weight:700;line-height:1.24;letter-spacing:-.04em;text-align:left;text-shadow:0 2px 30px rgba(10,6,22,.4)}
+.ov .fill-on .sw>span{color:rgba(255,255,255,.28)}
+.ov .fill-on .sw>span.lit{color:#fff}
+.ov-tags{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);margin:0;padding:0;list-style:none;border-top:1px solid rgba(255,255,255,.16)}
+.ov-tags li{display:flex;flex-direction:column;gap:6px;padding:22px 5% 26px;border-left:1px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);background:rgba(14,9,26,.25)}
+.ov-tags li:first-child{border-left:0}
+.ov-tags b{font-size:10.5px;font-weight:600;letter-spacing:.28em;color:#C9B2FF}
+.ov-tags span{font-size:clamp(15px,1.35vw,20px);font-weight:700;letter-spacing:-.01em}
+.js .ov-tags li{opacity:0;transform:translate3d(0,30px,0);transition:opacity .9s ease,transform 1.1s var(--ease-out)}
+.js .ov.in .ov-tags li{opacity:1;transform:none}
+.js .ov.in .ov-tags li:nth-child(2){transition-delay:.12s}.js .ov.in .ov-tags li:nth-child(3){transition-delay:.24s}
+/* 착용 위치 표시 */
+.ov-pin{position:absolute;left:var(--x);top:var(--y);width:0;height:0;z-index:2}
+.ov-pin i{position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;border:2px solid #fff;background:rgba(134,81,223,.6);box-shadow:0 0 0 6px rgba(201,178,255,.25)}
+.ov-pin i::after{content:"";position:absolute;inset:-12px;border-radius:50%;border:1.5px solid rgba(201,178,255,.85);animation:cpulse 2s ease-out infinite}
+.ov-pin em{position:absolute;left:-150px;top:-15px;width:118px;padding:6px 12px;font-style:normal;font-size:13px;font-weight:700;color:var(--text);background:#fff;text-align:center;white-space:nowrap}
+.ov-pin em::after{content:"";position:absolute;right:-22px;top:50%;width:22px;height:1px;background:#fff}
+.js .ov-pin{opacity:0;transform:scale(.6);transition:opacity .6s ease .6s,transform .9s var(--ease-out) .6s}
+.js .ov.in .ov-pin{opacity:1;transform:none}
+@media (max-width:900px){
+  .ov{aspect-ratio:auto;max-height:none;display:flex;flex-direction:column}
+  .ov-im{position:relative;inset:auto;aspect-ratio:1/1}
+  .ov-im img{object-position:36% 40%}
+  .ov-shade{inset:0 0 auto 0;height:calc(100vw * 1);background:linear-gradient(0deg,rgba(14,9,26,1) 0%,rgba(14,9,26,0) 28%)}
+  .ov-lead{position:relative;right:auto;top:auto;width:auto;margin:-28px 6% 0;font-size:clamp(26px,7.4vw,40px);z-index:2}
+  .ov-tags{position:relative;grid-template-columns:1fr;margin-top:22px}
+  .ov-tags li{flex-direction:row;align-items:baseline;gap:14px;padding:12px 6%;border-left:0;border-top:1px solid rgba(255,255,255,.1)}
+  .ov-tags b{min-width:58px}
+  .ov-tags span{font-size:14.5px}
+  .ov-pin{--x:42%!important;--y:calc(100vw * .69)!important;top:var(--y)}
+  .ov-pin em{left:18px;top:-15px;width:auto}
+  .ov-pin em::after{display:none}
+}
+@media (prefers-reduced-motion:reduce){.ov-im img{scale:1;translate:none;transform:none}.js .ov-tags li,.js .ov-pin{opacity:1;transform:none}}
+
+/* =====================================================================
+   03 시나리오 — 포커스 캐러셀 (보는 장면은 크게, 이전·다음은 작고 흐리게)
+   ===================================================================== */
+#scenario .hx-view{position:relative;overflow:hidden;padding:10px 0 6px}
+#scenario .hx-track.scenario{display:flex!important;align-items:flex-start;gap:0!important;width:max-content;padding:0!important;margin:0;
+  overflow:visible!important;scroll-snap-type:none;grid-auto-flow:unset;transition:transform .9s var(--ease-io);will-change:transform}
+#scenario .hx-track.fc-noanim{transition:none}
+#scenario .hx-track .step{flex:none;width:var(--fc-w,70vw)!important;margin-right:var(--fc-gap,0px);transform:scale(.66);transform-origin:50% 30%;opacity:.38;filter:blur(3px) grayscale(.5);
+  transition:transform .9s var(--ease-io),opacity .7s ease,filter .7s ease;cursor:pointer}
+#scenario .hx-track .step.act{transform:none;opacity:1!important;filter:none;cursor:default}
+#scenario .hx-track .step.near{opacity:.55}
+#scenario .hx-track .step::after{display:none!important}
+#scenario .hx-track .step .frame-im{aspect-ratio:16/9!important;height:auto!important;border-radius:14px;box-shadow:0 30px 60px -30px rgba(40,20,90,.55)}
+#scenario .hx-track .step.act .frame-im{box-shadow:0 0 0 2px var(--point),0 40px 80px -30px rgba(60,30,140,.6)}
+#scenario .step .frame-im video{object-position:50% 50%!important}
+#scenario .hx-track .step .no{position:absolute;left:18px;top:16px;z-index:2;margin:0;width:auto;height:auto;padding:5px 12px;border-radius:999px;border:0;background:rgba(14,9,26,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font-size:12px;letter-spacing:.14em}
+#scenario .hx-track .step.act .no{background:var(--point);color:#fff}
+#scenario .step{position:relative}
+#scenario .step .frame-im::after{left:auto;right:16px;top:18px}
+#scenario .hx-track .step h3{margin-top:20px;font-size:clamp(19px,1.7vw,26px);line-height:1.4;letter-spacing:-.02em;font-weight:700}
+#scenario .hx-track .step p{margin-top:8px;font-size:clamp(14px,1.05vw,16px);line-height:1.7;color:var(--sub);display:block!important}
+#scenario .hx-track .step:not(.act) h3,#scenario .hx-track .step:not(.act) p{opacity:0}
+#scenario .hx-bar{justify-content:center;width:min(560px,86vw);margin-left:auto;margin-right:auto}
+@media (min-width:1081px){
+  #scenario.fc-pin .hx-pin{position:sticky;top:calc(var(--hd) + 51px);height:calc(100vh - var(--hd) - 51px);display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+  #scenario .sec-head{margin-bottom:14px}
+}
+@media (max-width:1080px){
+  #scenario .hx-track .step{transform:scale(.66)}
+  #scenario .hx-view{touch-action:pan-y}
+}
+@media (prefers-reduced-motion:reduce){#scenario .hx-track,#scenario .hx-track .step{transition:none}}
+#scenario .frame-im.rv{clip-path:none!important}
+#scenario .frame-im.rv video{transform:none!important}
+@media (max-width:1080px){#scenario .hx-track .step{transform:scale(.66)}}
+
+/* =====================================================================
+   04 제품 포인트 — 스크롤하면 01 → 02 → 03 카드가 아래에서 차례로 올라와 겹쳐 쌓임
+   ===================================================================== */
+.pstack{position:relative;display:grid;gap:5vh;padding-bottom:6vh}
+.pcard2{position:sticky;top:calc(var(--hd) + 51px + 28px + var(--k) * 22px);display:grid;grid-template-columns:1fr 1.05fr;min-height:min(62vh,560px);
+  border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 30px 70px -40px rgba(50,25,110,.45),0 0 0 1px var(--line);
+  transform-origin:50% 0;transform:scale(calc(1 - var(--cover,0) * .06));filter:brightness(calc(1 - var(--cover,0) * .12));transition:filter .2s}
+.pcard2:nth-child(2){background:linear-gradient(135deg,#fff 0%,#F4EEFF 100%)}
+.pcard2:nth-child(3){background:var(--ink);color:#fff}
+.pc-text{position:relative;display:flex;flex-direction:column;justify-content:center;padding:clamp(28px,4.5vw,72px)}
+.pc-no{position:absolute;left:clamp(24px,4vw,64px);top:clamp(16px,2.6vw,36px);font-size:clamp(72px,9vw,150px);font-weight:200;line-height:1;letter-spacing:-.05em;color:transparent;-webkit-text-stroke:1.2px #C3B6E2}
+.pcard2:nth-child(3) .pc-no{-webkit-text-stroke-color:rgba(201,178,255,.45)}
+.pc-en{position:relative;font-size:11px;font-weight:600;letter-spacing:.3em;color:var(--point);margin-top:clamp(60px,6vw,110px)}
+.pcard2:nth-child(3) .pc-en{color:#C9B2FF}
+.pc-text h3{position:relative;margin:14px 0 18px;font-size:clamp(34px,4.2vw,68px);font-weight:700;line-height:1.14;letter-spacing:-.045em}
+.pc-text p{position:relative;display:inline-flex;align-self:flex-start;font-size:clamp(15px,1.3vw,19px);font-weight:600;padding:10px 18px;border-radius:999px;background:var(--point-l);color:var(--point-d)}
+.pcard2:nth-child(3) .pc-text p{background:rgba(201,178,255,.16);color:#E4D9FA}
+.pc-im{position:relative;margin:0;overflow:hidden}
+.pc-im img{width:100%;height:100%;object-fit:cover;transform:scale(calc(1.15 - var(--en,1) * .15))}
+.pc-contain{background:radial-gradient(70% 70% at 50% 50%,#fff,#EDE5FB)}
+.pc-contain img{object-fit:contain;padding:10%}
+/* 등장: 아래에서 올라옴 */
+.js .pcard2 .pc-text>*{opacity:0;transform:translate3d(0,40px,0);transition:opacity .8s ease,transform 1s var(--ease-out)}
+.js .pcard2.in .pc-text>*{opacity:1;transform:none}
+.js .pcard2.in .pc-en{transition-delay:.1s}.js .pcard2.in h3{transition-delay:.2s}.js .pcard2.in .pc-text p{transition-delay:.35s}
+@media (max-width:900px){
+  .pcard2{grid-template-columns:1fr;grid-template-rows:auto 38vh;min-height:0;top:calc(var(--hd) + 51px + 14px + var(--k) * 14px)}
+  .pc-text{padding:28px 24px 26px}
+  .pc-no{font-size:72px;left:20px;top:12px}
+  .pc-en{margin-top:52px}
+  .pc-text h3{font-size:clamp(30px,8.4vw,42px);margin:10px 0 14px}
+  .pc-text p{font-size:14.5px}
+}
+@media (prefers-reduced-motion:reduce){.pcard2{position:relative;top:auto;transform:none;filter:none}.js .pcard2 .pc-text>*{opacity:1;transform:none}}
+
+/* 읽기 편한 글자 크기 (섹션 제목 · 보조 문구 · 본문) */
+.sec-head h2{font-size:clamp(28px,3vw,46px);letter-spacing:-.02em;line-height:1.3}
+.sec-no{font-size:clamp(54px,5vw,80px)}
+.sec-sub{font-size:clamp(16px,1.25vw,19px);color:var(--sub)}
+.loc p{font-size:clamp(16px,1.2vw,18px);line-height:1.8}
+.loc p b{font-size:clamp(26px,2.6vw,40px);line-height:1.3;letter-spacing:-.03em}
+.meta dd{font-size:14px}
+.meta dt{font-size:10.5px}
+table{font-size:15.5px}
+th{font-size:14.5px}
+.ctrl-sub{font-size:14.5px}
+.sbtn b,.plist2 .part b{font-size:15px}
+.sbtn small{font-size:12.5px}
+.part-body p{font-size:14px}
+
+/* PF-8 성능: 첫 화면이 화면 밖일 때 첫 화면의 무한 애니메이션 일시정지 */
+.hs.hs-off *,.hs.hs-off *::before,.hs.hs-off *::after{animation-play-state:paused!important}

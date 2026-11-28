@@ -47,6 +47,21 @@
     float spec=pow(nh,sh)*(sh+8.0)/25.13;
     return col*nl*(diff+F*spec);
   }
+  vec3 studio(vec3 R, float r){
+    float w=0.04+r*0.55;                                   // 거칠수록 반사가 퍼짐
+    float y=R.y, az=atan(R.x,R.z);
+    vec3 col=mix(vec3(0.05,0.04,0.09),vec3(0.80,0.76,0.92),smoothstep(-0.95,0.05,y));     // 어두운 바닥 → 밝은 스튜디오
+    col=mix(col,vec3(0.03,0.02,0.06),smoothstep(0.12+w,0.0,abs(y+0.68))*0.9);           // 아래쪽 어두운 띠
+    float front=smoothstep(1.1+w,0.0,abs(az))*smoothstep(-0.8,0.1,y)*0.5;               // 정면 넓은 반사판
+    float key=smoothstep(0.16+w,0.04,abs(az-1.05))*smoothstep(-0.3-w,0.2,y);             // 오른쪽 세로 소프트박스
+    float key2=smoothstep(0.12+w,0.03,abs(az+1.15))*smoothstep(-0.25-w,0.25,y)*0.8;      // 왼쪽 세로 소프트박스
+    float top=smoothstep(0.55-w,0.95,y);                                                   // 천장 조명
+    float rim=smoothstep(0.22+w,0.06,abs(abs(az)-2.9))*smoothstep(-0.4,0.2,y)*0.6;        // 뒤쪽 림
+    float gap=smoothstep(0.10+w,0.02,abs(az-0.55))*smoothstep(-0.2,0.3,y)*0.75;          // 짙은 반사 줄
+    col+=vec3(1.0,0.97,1.08)*front+vec3(3.4,3.3,3.6)*key+vec3(2.6,2.5,2.9)*key2+vec3(2.0,2.0,2.2)*top+vec3(1.2,1.1,1.5)*rim;
+    col*=1.0-gap;
+    return col;
+  }
   void main(){
     vec3 N=normalize(vNor); vec3 V=normalize(uCam-vPos);
     if(dot(N,V)<0.0) N=-N;
@@ -59,14 +74,14 @@
     c+=light(N,V,normalize(vec3(0.55,0.75,0.65)),vec3(3.3,3.2,3.1),diff,F0,sh);
     c+=light(N,V,normalize(vec3(-0.7,0.25,0.45)),vec3(1.1,1.05,1.3),diff,F0,sh);
     c+=light(N,V,normalize(vec3(0.0,-0.4,-1.0)),vec3(0.9,0.85,1.1),diff,F0,sh);
-    // hemisphere ambient + fake environment reflection
+    // hemisphere ambient
     vec3 sky=vec3(0.95,0.93,1.0), gnd=vec3(0.55,0.5,0.66);
     float h=N.y*0.5+0.5;
     c+=base*(1.0-uMetal)*mix(gnd,sky,h)*0.55;
+    // studio environment: 크롬의 대비를 만드는 스튜디오 반사
     vec3 R=reflect(-V,N);
     float fr=pow(1.0-max(dot(N,V),0.0),5.0);
-    vec3 env=mix(gnd,sky,smoothstep(-0.3,0.6,R.y));
-    c+=env*(F0+(1.0-F0)*fr)*(1.0-r)*0.9;
+    c+=studio(R,r)*(F0+(1.0-F0)*fr)*mix(1.0,0.35,r*r)*1.15;
     c+=toLin(uEmissive)*4.0;
     c+=toLin(vec3(0.53,0.32,0.87))*uGlow*(0.35+fr*1.6);
     c=c/(c+vec3(0.8))*1.35;              // soft tone map
