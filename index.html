@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>비상 컨트롤 배지 · PRODUCT 01 | 2030 HEY GANGNAM</title>
+  <meta name="description" content="2030 HEY GANGNAM 강남페스티벌 현장의 안전 요원과 경찰관을 위한 독립 블루투스 비상 컨트롤 배지">
+  <link rel="icon" href="./assets/images/logo.webp" type="image/webp">
+  <link rel="stylesheet" href="./assets/css/style.css">
+  <script>
+  /* 안전장치: 스크립트가 정상일 때만 등장 애니메이션(처음엔 숨김)을 켬.
+     오류가 나면 즉시 꺼서 모든 내용이 그대로 보이게 함 */
+  (function (d) {
+    d.documentElement.classList.add('js');
+    window.addEventListener('error', function (e) {
+      if (e && e.target && e.target !== window) return;            /* 이미지·파일 로딩 오류는 제외 */
+      d.documentElement.classList.remove('js', 'ready');
+      var l = d.getElementById('loader'); if (l) l.style.display = 'none';
+    });
+  })(document);
+  </script>
+</head>
+<body>
+  <!-- 첫 진입 패널 (조 페이지와 같은 방식) -->
+  <div id="loader" aria-hidden="true"><small>2030 HEY GANGNAM · PRODUCT 01</small><b><span>Emergency</span> <span>Network Badge</span></b></div>
+  <div id="pt" aria-hidden="true"></div>
+  <div id="cur" aria-hidden="true"></div><div id="ring" aria-hidden="true"><span>DRAG</span></div>
+  <div class="progress" aria-hidden="true"></div>
+
+  <!-- ===== Header : 홈 아이콘 = 전체 프로젝트 / 조 로고 = TEAM 페이지 ===== -->
+  <header class="hdr">
+    <div class="hd">
+      <div class="hd-l">
+        <a class="nav-home" data-mag href="../../index.html" aria-label="전체 프로젝트로 이동">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>
+          <span>전체 프로젝트</span>
+        </a>
+        <a class="logo" href="../index.html" aria-label="소속 조 페이지 TEAM 01 · HEY GANGNAM으로 이동">
+          <img src="./assets/images/logo.webp" alt="HEY GANGNAM">
+        </a>
+      </div>
+      <span class="hd-r">PRODUCT 01 <i>/ 04</i></span>
+    </div>
+  </header>
+
+  <!-- ===== 상단 바 : 목록으로 / 이전·다음 ===== -->
+  <div class="bar">
+    <div class="wrap">
+      <a href="../index.html">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        TEAM 01 · 제품 목록으로
+      </a>
+      <div class="dnav">
+        <!-- 이전/다음 제품: 조원들의 최종 폴더명이 확정되면 href를 맞추고 hidden을 지우세요 -->
+        <a href="../PRODUCT04/index.html" aria-label="이전 제품" hidden>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span class="lb">PREV</span>
+        </a>
+        <span class="pidx">PRODUCT 01 / 04</span>
+        <a href="../PRODUCT02/index.html" aria-label="다음 제품" hidden>
+          <span class="lb">NEXT</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <!-- ===== HERO : 스크롤 장면 (IMG product-hero.webp)
+         ① 첫 문장만 보임 → ② 스크롤하면 제품이 아래에서 튀어올라 등장 → ③ 둥둥 떠 있는 상태로 제품 소개 ===== -->
+    <section class="hs" id="hero" aria-labelledby="product-title">
+      <div class="hs-stage">
+        <div class="hs-bg" aria-hidden="true">
+          <div class="hs-marquee"><span>EMERGENCY · NETWORK · BADGE · EMERGENCY · NETWORK · BADGE · </span><span>EMERGENCY · NETWORK · BADGE · EMERGENCY · NETWORK · BADGE · </span></div>
+          <i class="glow g-red"></i><i class="glow g-blue"></i><i class="glow g-lav"></i>
+        </div>
+
+        <!-- ① 첫 문장 -->
+        <div class="hs-intro" aria-hidden="true">
+          <p class="hs-big"><span class="ln"><span>모든 신호가 끊긴 순간,</span></span><span class="ln"><span>가장 먼저 <em>켜지는 빛.</em></span></span></p>
+          <p class="hs-name"><b>PRODUCT 01</b>독립 블루투스 비상 컨트롤 배지</p>
+          <span class="hs-scroll">SCROLL<i></i></span>
+        </div>
+
+        <!-- ② 제품 -->
+        <div class="hs-product">
+          <div class="p-scroll">
+            <div class="p-pop">
+              <div class="p-float">
+                <img src="./assets/images/product-hero.webp" alt="비상 컨트롤 배지 — 라벤더 크롬 하단 바디, 화이트 상단 바디, 원형 무전 버튼, 무선 아이콘 PTT 버튼, B 버튼, 상단 적·청 경광등" width="805" height="1188">
+                <img class="p-shine" src="./assets/images/product-hero.webp" alt="" aria-hidden="true" width="805" height="1188">
+                <ul class="callouts">
+                  <li style="--x:50%;--y:22%" data-side="l"><button type="button" class="co" data-go="0" aria-label="원형 무전 버튼 — 3D에서 보기"><i></i><span><b>01</b><em class="t">원형 무전 버튼</em></span></button></li>
+                  <li style="--x:82%;--y:7%" data-side="r"><button type="button" class="co" data-go="5" aria-label="적·청 경광등 · AI 신호기 — 3D에서 보기"><i></i><span><b>02</b><em class="t">적·청 경광등 · AI 신호기</em></span></button></li>
+                  <li style="--x:91%;--y:27%" data-side="r"><button type="button" class="co" data-go="4" aria-label="안전 잠금 슬라이드 — 3D에서 보기"><i></i><span><b>03</b><em class="t">안전 잠금 슬라이드</em></span></button></li>
+                  <li style="--x:36%;--y:54%" data-side="l"><button type="button" class="co" data-go="1" aria-label="PTT 공지 송출 — 3D에서 보기"><i></i><span><b>04</b><em class="t">PTT 공지 송출</em></span></button></li>
+                  <li style="--x:30%;--y:69%" data-side="l"><button type="button" class="co" data-go="2" aria-label="B · 블루투스 자체망 — 3D에서 보기"><i></i><span><b>05</b><em class="t">B · 블루투스 자체망</em></span></button></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <i class="p-shadow" aria-hidden="true"></i>
+        </div>
+
+        <!-- ③ 제품 소개 -->
+        <div class="hs-copy">
+          <span class="kick">PRODUCT 01 · EMERGENCY NETWORK BADGE</span>
+          <p class="hs-title" aria-hidden="true"><span class="ln"><span>네트워크가 멈춰도,</span></span><span class="ln"><span>현장은 <em>멈추지 않도록.</em></span></span></p>
+          <h1 id="product-title">독립 블루투스 비상 컨트롤 배지</h1>
+          <p class="hs-sub">블루투스 자체망과 MCU AI로, 인터넷 없이도 경광등 · PTT 공지 · 무전을 가슴 위 한 손 거리에서.</p>
+          <dl class="hs-meta">
+            <div><dt>USER</dt><dd>축제 현장 안전 요원 · 경찰관</dd></div>
+            <div><dt>ZONE</dt><dd>웰컴 게이트 앞 · 축제 전반</dd></div>
+            <div><dt>DESIGN</dt><dd>이다호 · 2024141055</dd></div>
+          </dl>
+        </div>
+        <span class="hs-no" aria-hidden="true">01</span>
+      </div>
+    </section>
+
+    <!-- ===== 01 소개 ===== -->
+    <section class="wrap dsec reveal" id="about" aria-labelledby="about-title">
+      <div class="sec-head">
+        <span class="sec-no" aria-hidden="true">01</span>
+        <div><span class="sec-en">OVERVIEW</span><h2 id="about-title" data-split>제품 소개</h2></div>
+      </div>
+      <div class="ov">
+        <figure class="ov-im" data-scrub data-par><img src="./assets/images/product-scenario-06.webp" alt="축제 공연장 앞에서 전술 조끼 왼쪽 가슴에 배지를 단 경찰관" width="1671" height="941"></figure>
+        <div class="ov-shade" aria-hidden="true"></div>
+        <span class="ov-pin" style="--x:36.2%;--y:69.5%" aria-hidden="true"><i></i><em>가슴에 착용</em></span>
+        <p class="ov-lead" data-split data-fill>축제 현장,<br>가슴 위에서<br>모든 비상 대응을<br>하나로.</p>
+        <ul class="ov-tags">
+          <li><b>WHO</b><span>안전 요원 · 경찰관</span></li>
+          <li><b>WHERE</b><span>웰컴 게이트 앞 · 축제 전반</span></li>
+          <li><b>WHEN</b><span>군중 밀집 · 통신 두절 시</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <div class="band band-sm" data-scrub aria-hidden="true">
+      <div class="band-row r1"><span>EMERGENCY NETWORK BADGE · 2030 HEY GANGNAM · EMERGENCY NETWORK BADGE · 2030 HEY GANGNAM · </span></div>
+    </div>
+
+    <!-- ===== 02 3D-01 : product.glb 뷰어 + 작동 체험 ===== -->
+    <section class="wrap dsec reveal" id="viewer" aria-labelledby="viewer-title">
+      <div class="sec-head">
+        <span class="sec-no" aria-hidden="true">02</span>
+        <div><span class="sec-en">3D MODEL · EXPERIENCE</span><h2 id="viewer-title" data-split>3D 뷰어 · 작동 체험</h2></div>
+        <p class="sec-sub">돌려 보고, 눌러 보세요.</p>
+      </div>
+
+      <div class="exp" data-scrub>
+        <div class="stage">
+          <span class="stage-tag"><i></i>3D MODEL · product.glb</span>
+          <span class="stage-hint">드래그 회전 · 휠/핀치 확대 · 더블클릭 초기화</span>
+          <canvas id="glb-canvas" aria-label="비상 컨트롤 배지 3D 모델. 드래그해 회전, 휠 또는 핀치로 확대·축소" role="img"></canvas>
+          <div class="viewer-status" id="viewer-status">
+            <div>3D 모델을 불러오는 중…<div class="lbar"><span></span></div></div>
+          </div>
+          <div class="tools" role="group" aria-label="3D 뷰 조작">
+            <button class="tool" type="button" data-view="front">FRONT</button>
+            <button class="tool" type="button" data-view="side">SIDE</button>
+            <button class="tool" type="button" data-view="back">BACK · CLIP</button>
+            <span class="tools-gap"></span>
+            <button class="tool" type="button" id="auto-rotate" aria-pressed="true">AUTO ROTATE</button>
+            <button class="tool" type="button" id="reset-view">RESET</button>
+          </div>
+        </div>
+
+        <div class="ctrl" aria-label="작동 체험과 부품 살펴보기">
+          <div class="ctabs" role="tablist" aria-label="보기 방식">
+            <button type="button" role="tab" id="tab-try" aria-selected="true" aria-controls="pane-try"><i>A</i>작동 체험</button>
+            <button type="button" role="tab" id="tab-parts" aria-selected="false" aria-controls="pane-parts" tabindex="-1"><i>B</i>부품 살펴보기</button>
+          </div>
+          <div class="pane" id="pane-try" role="tabpanel" aria-labelledby="tab-try">
+            <p class="ctrl-sub">01부터 순서대로 눌러 보세요. 3D 모델의 해당 부위와 LED가 함께 바뀝니다.</p>
+          <div class="sbtns">
+            <button class="sbtn" type="button" id="ctl-lock" aria-pressed="false">
+              <i>01</i><span><b>안전 잠금 슬라이드</b><small>해제 시 블루투스 제어망·PTT 활성화 + 경광등 점등</small></span><em class="state">잠금</em>
+            </button>
+            <button class="sbtn" type="button" id="ctl-bt" aria-pressed="false" disabled>
+              <i>02</i><span><b>B · 블루투스망 ON/OFF</b><small>주변 기기 블루투스망을 배지 자체 네트워크로 통합</small></span><em class="state">OFF</em>
+            </button>
+            <button class="sbtn" type="button" id="ctl-ptt" aria-pressed="false" disabled>
+              <i>03</i><span><b>PTT 공지 송출 (길게 누르기)</b><small>MCU AI가 음성을 캡처해 재난 안내 문자로 송출</small></span><em class="state">대기</em>
+            </button>
+            <button class="sbtn" type="button" id="ctl-radio" aria-pressed="false">
+              <i>04</i><span><b>최상단 무전 버튼</b><small>한 번 클릭 시 내부 무전망 접속, 다시 클릭 시 종료</small></span><em class="state">OFF</em>
+            </button>
+          </div>
+            <div class="log" id="sim-log" aria-live="polite"><b>STATUS</b>안전 잠금 상태입니다. 슬라이드를 해제하면 비상 모드가 시작됩니다.</div>
+            <p class="sim-note">* 화면 속 동작은 기획서의 작동 방식을 시각적으로 표현한 시뮬레이션입니다.</p>
+          </div>
+          <div class="pane" id="pane-parts" role="tabpanel" aria-labelledby="tab-parts" hidden>
+            <p class="ctrl-sub">부품을 고르면 3D에서 위치가 빛나고 설명이 펼쳐집니다.</p>
+            <ul class="plist2" id="parts">
+              <li class="pitem">
+                <button class="part" type="button" id="part-01" data-part="radio_button,lens_ring" data-view="front" aria-expanded="false" aria-controls="part-body-01">
+                  <span class="no">01</span><b>최상단 메인 내부 통신망 무전 버튼</b><span class="chev" aria-hidden="true"></span>
+                </button>
+                <div class="part-body" id="part-body-01" role="region" aria-labelledby="part-01"><div><span class="fn">관계자 간 무전, 상황 보고 및 시스템 확인</span><p>한 번 클릭하면 내부 통신망(무전망)에 접속해 다른 기기 사용자와 실시간으로 소통하고, 한 번 더 클릭하면 연결을 종료합니다. 버튼 아래 LED로 연결 상태를 확인합니다(원활 파란색 · 통신 불량 빨간색).</p></div></div>
+              </li>
+              <li class="pitem">
+                <button class="part" type="button" id="part-02" data-part="ptt_button,ptt_icon" data-view="front" aria-expanded="false" aria-controls="part-body-02">
+                  <span class="no">02</span><b>PTT 공지 송출용 버튼</b><span class="chev" aria-hidden="true"></span>
+                </button>
+                <div class="part-body" id="part-body-02" role="region" aria-labelledby="part-02"><div><span class="fn">긴급 상황 보고 및 MCU AI 공지</span><p>길게 누르는 동안 MCU AI가 주변 소음을 걸러 음성을 캡처하고, 말한 내용을 재난 안내 문자 형식으로 바꿔 블루투스 연결망에 공지합니다.</p></div></div>
+              </li>
+              <li class="pitem">
+                <button class="part" type="button" id="part-03" data-part="bt_button,bt_letter" data-view="front" aria-expanded="false" aria-controls="part-body-03">
+                  <span class="no">03</span><b>최하단 블루투스망 ON/OFF 버튼</b><span class="chev" aria-hidden="true"></span>
+                </button>
+                <div class="part-body" id="part-body-03" role="region" aria-labelledby="part-03"><div><span class="fn">블루투스 제어망 ON/OFF</span><p>PTT 공지 전, 주변 시민들의 전자기기와 내부 기기의 블루투스망을 배지 자체 네트워크로 즉시 통합·활성화합니다. 버튼 아래 LED로 연결 상태를 표시합니다.</p></div></div>
+              </li>
+              <li class="pitem">
+                <button class="part" type="button" id="part-04" data-part="body_lower" data-view="front" aria-expanded="false" aria-controls="part-body-04">
+                  <span class="no">04</span><b>중앙 음성 캡처용 마이크</b><span class="chev" aria-hidden="true"></span>
+                </button>
+                <div class="part-body" id="part-body-04" role="region" aria-labelledby="part-04"><div><span class="fn">사용자 음성 캡처</span><p>사용자의 음성을 캡처하는 내부 삽입형 마이크입니다.</p></div></div>
+              </li>
+              <li class="pitem">
+                <button class="part" type="button" id="part-05" data-part="safety_slider" data-view="side" aria-expanded="false" aria-controls="part-body-05">
+                  <span class="no">05</span><b>우측 슬라이드형 안전 잠금 버튼</b><span class="chev" aria-hidden="true"></span>
+                </button>
+                <div class="part-body" id="part-body-05" role="region" aria-labelledby="part-05"><div><span class="fn">오작동 방지 잠금</span><p>실수나 사고로 블루투스 제어망과 PTT 공지 송출 버튼이 활성화되지 않도록 막아 주는 안전 잠금 장치입니다.</p></div></div>
+              </li>
+              <li class="pitem">
+                <button class="part" type="button" id="part-06" data-part="beacon_red,beacon_blue,clip,spring" data-view="top" aria-expanded="false" aria-controls="part-body-06">
+                  <span class="no">06</span><b>휴대용 경광등 · AI 신호기 · 의상 고정용 클립</b><span class="chev" aria-hidden="true"></span>
+                </button>
+                <div class="part-body" id="part-body-06" role="region" aria-labelledby="part-06"><div><span class="fn">비상 안내, 위치 신호, 착용</span><p>슬라이드로 비상 모드가 켜지면 경광등이 비상 상황과 경찰 인력의 위치를 알립니다. 경광등 중앙의 AI 신호기는 주변 AI가 인력 위치를 파악하도록 신호를 계속 보냅니다. 클립은 전술 조끼에 맞춘 형태입니다.</p></div></div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 03 사용 시나리오 : IMG scenario-01~05 ===== -->
+    <section class="dsec reveal hx" id="scenario" aria-labelledby="scenario-title">
+      <div class="hx-pin">
+        <div class="wrap">
+          <div class="sec-head">
+            <span class="sec-no" aria-hidden="true">03</span>
+            <div><span class="sec-en">SCENARIO</span><h2 id="scenario-title" data-split>사용 시나리오</h2></div>
+            <p class="sec-sub">돌발 상황부터 대피까지, 다섯 장면</p>
+          </div>
+        </div>
+        <div class="hx-view">
+      <ol class="scenario hx-track" data-stagger>
+        <li class="step">
+          <figure class="frame-im"><video class="sv" src="./assets/videos/product-scenario-01.mp4" poster="./assets/images/product-scenario-01-poster.webp" muted loop playsinline autoplay preload="metadata" aria-label="경찰관이 가슴의 배지를 누르자 배지가 파랗게 켜지는 영상" style="object-position:64% 50%"></video></figure>
+          <span class="no">01</span>
+          <h3>돌발 상황 인지 및 배지 시스템 활성화</h3>
+          <p>현장 요원이 돌발 상황을 인지하고 착용한 배지의 비상 시스템을 활성화합니다.</p>
+        </li>
+        <li class="step">
+          <figure class="frame-im"><video class="sv" src="./assets/videos/product-scenario-02.mp4" poster="./assets/images/product-scenario-02-poster.webp" muted loop playsinline autoplay preload="metadata" aria-label="배지와 주변 시민의 휴대폰이 블루투스 자체망으로 연결되는 영상" style="object-position:55% 50%"></video></figure>
+          <span class="no">02</span>
+          <h3>현장 블루투스망 자체 통합 (네트워크 구축)</h3>
+          <p>주변 시민들의 전자기기와 내부 기기의 블루투스망을 배지 자체 네트워크로 통합합니다.</p>
+        </li>
+        <li class="step">
+          <figure class="frame-im"><video class="sv" src="./assets/videos/product-scenario-03.mp4" poster="./assets/images/product-scenario-03-poster.webp" muted loop playsinline autoplay preload="metadata" aria-label="경찰관이 배지에 대고 말하자 주변 휴대폰에 재난 안내 문자가 뜨는 영상" style="object-position:42% 50%"></video></figure>
+          <span class="no">03</span>
+          <h3>PTT 음성 캡처 및 MCU AI 재난 공지 자동 송출</h3>
+          <p>PTT 버튼을 누른 채 말하면 MCU AI가 음성을 캡처해 재난 안내 문자로 바꿔 송출합니다.</p>
+        </li>
+        <li class="step">
+          <figure class="frame-im"><video class="sv" src="./assets/videos/product-scenario-04.mp4" poster="./assets/images/product-scenario-04-poster.webp" muted loop playsinline autoplay preload="metadata" aria-label="경찰관이 배지로 무전하며 군중 속 상황을 공유하는 영상" style="object-position:40% 50%"></video></figure>
+          <span class="no">04</span>
+          <h3>내부 무전앱을 통한 상황 공유</h3>
+          <p>내부 통신망에 접속해 다른 요원들과 실시간으로 상황을 공유합니다.</p>
+        </li>
+        <li class="step">
+          <figure class="frame-im"><video class="sv" src="./assets/videos/product-scenario-05.mp4" poster="./assets/images/product-scenario-05-poster.webp" muted loop playsinline autoplay preload="metadata" aria-label="대피로 안내 표시를 따라 군중이 축제 현장을 빠져나가는 영상" style="object-position:50% 50%"></video></figure>
+          <span class="no">05</span>
+          <h3>현장 시각 통제 및 AI 신호기로 비상 신호 송출</h3>
+          <p>경광등으로 현장을 시각적으로 통제하고, AI 신호기가 주변 AI에 위치 신호를 보냅니다.</p>
+        </li>
+      </ol>
+        </div>
+        <div class="wrap hx-bar">
+          <span class="hx-line" aria-hidden="true"><span class="hx-fill"></span></span>
+          <em class="hx-count" aria-live="polite"><b>01</b> / 05</em>
+          <button type="button" class="hx-btn hx-prev" aria-label="이전 장면" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+          <button type="button" class="hx-btn hx-next" aria-label="다음 장면"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 흐르는 문구 띠 -->
+    <div class="band" data-scrub aria-hidden="true">
+      <div class="band-row r1"><span>LOCK · CONNECT · BROADCAST · SIGNAL · LOCK · CONNECT · BROADCAST · SIGNAL · </span></div>
+      <div class="band-row r2"><span>잠금 해제 → 자체망 연결 → 재난 공지 송출 → 위치 신호 → 잠금 해제 → 자체망 연결 → 재난 공지 송출 → 위치 신호 → </span></div>
+    </div>
+
+    <!-- ===== 04 제품 포인트 ===== -->
+    <section class="wrap dsec reveal" id="points" aria-labelledby="points-title">
+      <div class="sec-head">
+        <span class="sec-no" aria-hidden="true">04</span>
+        <div><span class="sec-en">KEY POINTS</span><h2 id="points-title" data-split>제품 포인트</h2></div>
+      </div>
+      <div class="pstack">
+        <article class="pcard2" style="--k:0">
+          <div class="pc-text">
+            <span class="pc-no" aria-hidden="true">01</span>
+            <span class="pc-en">OFFLINE</span>
+            <h3>인터넷 없이도,<br>바로 작동</h3>
+            <p>블루투스 자체망 + MCU AI</p>
+          </div>
+          <figure class="pc-im pc-cover"><img src="./assets/images/product-scenario-02-poster.webp" alt="배지와 시민 휴대폰이 블루투스 자체망으로 연결되는 장면" loading="lazy"></figure>
+        </article>
+        <article class="pcard2" style="--k:1">
+          <div class="pc-text">
+            <span class="pc-no" aria-hidden="true">02</span>
+            <span class="pc-en">ONE TOUCH</span>
+            <h3>버튼 하나로<br>즉시 대응</h3>
+            <p>무전 · PTT · 블루투스 + 안전 잠금</p>
+          </div>
+          <figure class="pc-im pc-contain"><img src="./assets/images/product-front.webp" alt="배지 정면의 무전 버튼, PTT 버튼, B 버튼" loading="lazy"></figure>
+        </article>
+        <article class="pcard2" style="--k:2">
+          <div class="pc-text">
+            <span class="pc-no" aria-hidden="true">03</span>
+            <span class="pc-en">SEE & HEAR</span>
+            <h3>보이고,<br>들리게</h3>
+            <p>경광등 + 재난 공지 동시 송출</p>
+          </div>
+          <figure class="pc-im pc-cover"><img src="./assets/images/product-scenario-05-poster.webp" alt="대피로 안내를 따라 이동하는 축제 군중" loading="lazy"></figure>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===== 05 사용 위치 ===== -->
+    <section class="wrap dsec reveal" id="location" aria-labelledby="location-title">
+      <div class="sec-head">
+        <span class="sec-no" aria-hidden="true">05</span>
+        <div><span class="sec-en">WHERE</span><h2 id="location-title" data-split>사용 위치</h2></div>
+      </div>
+      <div class="loc">
+        <div>
+          <p><b data-split data-fill>웰컴 게이트 앞에서 시작해<br>축제 전반을 지키는 배지</b>왼쪽 가슴에 클립으로 고정 — 손을 쓰는 중에도 바로 누를 수 있습니다.</p>
+          <dl class="meta">
+            <div><dt>PLACE</dt><dd>2030 강남 페스티벌 · 웰컴 게이트 앞</dd></div>
+            <div><dt>USER</dt><dd>축제 현장 안전 요원 · 경찰관</dd></div>
+            <div><dt>WEAR</dt><dd>전술 조끼 왼쪽 가슴 · 스프링 클립</dd></div>
+          </dl>
+        </div>
+        <figure>
+          <div class="frame-im loc-im" data-scrub data-par><img src="./assets/images/product-scenario-05.webp" alt="경광등이 켜진 배지를 가슴에 착용한 경찰관" loading="lazy" style="object-position:28% 40%"></div>
+          <figcaption>WEARING · 전술 조끼 가슴 부위 착용</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ===== 06 제품 상세 ===== -->
+    <section class="wrap dsec reveal" id="detail" aria-labelledby="detail-title">
+      <div class="sec-head">
+        <span class="sec-no" aria-hidden="true">06</span>
+        <div><span class="sec-en">SPECIFICATION</span><h2 id="detail-title" data-split>제품 상세</h2></div>
+        
+      </div>
+      <div class="spec">
+        <div class="gallery" data-gallery>
+          <div class="gallery-main frame-im"><img src="./assets/images/product-front.webp" alt="배지 정면"></div>
+          <div class="thumbs" data-stagger>
+            <button type="button" aria-current="true" data-src="./assets/images/product-front.webp" data-alt="배지 정면"><img src="./assets/images/product-front.webp" alt="정면" loading="lazy"></button>
+            <button type="button" data-src="./assets/images/product-side.webp" data-alt="배지 측면과 클립"><img src="./assets/images/product-side.webp" alt="측면" loading="lazy"></button>
+            <button type="button" data-src="./assets/images/product-detail-01.webp" data-alt="경광등 상단"><img src="./assets/images/product-detail-01.webp" alt="경광등 상단" loading="lazy"></button>
+            <button type="button" data-src="./assets/images/product-detail-02.webp" data-alt="아이소메트릭 렌더링"><img src="./assets/images/product-detail-02.webp" alt="아이소" loading="lazy"></button>
+            <button type="button" data-src="./assets/images/product-back.webp" data-alt="배지 후면과 클립"><img src="./assets/images/product-back.webp" alt="후면" loading="lazy"></button>
+          </div>
+        </div>
+        <div>
+          <table>
+            <tbody data-stagger>
+              <tr><th scope="row">크기</th><td><b>약 <span data-count="75">75</span> × <span data-count="151">151</span> × <span data-count="31">31</span> mm</b> (W × H × D)<br>클립 포함 두께 약 40 mm · 3D 모델 치수 기준</td></tr>
+              <tr><th scope="row">재질</th><td>경광등 커버: <b>투명 폴리카보네이트</b> (PC · Polycarbonate)<br>외관 색상: 라벤더 크롬 하단 바디 · 화이트 상단 바디, 적·청 경광등 커버, 메탈 스프링 클립</td></tr>
+              <tr><th scope="row">표면 처리</th><td><b>고광택</b> (High-Gloss)<br>내스크래치 하드 코팅 (Anti-scratch Hard Coating)</td></tr>
+              <tr><th scope="row">작동 방식</th><td><b>독립 블루투스 자체망 + MCU AI</b><br>무전 버튼 · PTT 버튼 · B 버튼 · 안전 잠금 슬라이드의 물리 조작</td></tr>
+              <tr><th scope="row">전원</th><td><b>USB-C 충전 포트</b> (하단)<br>1회 충전 시 <b>최대 24시간</b> 사용</td></tr>
+              <tr><th scope="row">구성</th><td>무전 버튼 · PTT 버튼 · 블루투스 ON/OFF 버튼 · 상태 LED 2개 · 마이크 · 안전 잠금 슬라이드 · 적청 경광등과 AI 신호기 · 의상 고정용 클립</td></tr>
+              <tr><th scope="row">기타</th><td>절전·셧다운 등 인터넷 기반 AI를 쓸 수 없는 위기 상황에서도 작동하도록 설계</td></tr>
+            </tbody>
+          </table>
+          <p class="spec-note">* 크기는 제공된 STL 모델의 치수로 계산한 값입니다.</p>
+        </div>
+      </div>
+
+      <nav class="foot-nav" data-stagger aria-label="상위 페이지 이동">
+        <a href="../index.html"><span class="b-en">BACK TO TEAM 01</span><span class="b-ko">HEY GANGNAM 조 페이지로</span></a>
+        <a href="../../index.html"><span class="b-en">PROJECT HOME</span><span class="b-ko">2030 FUTURE WORLD 전체 프로젝트로</span></a>
+      </nav>
+    </section>
+  </main>
+
+  <!-- 섹션 위치 표시 (넓은 화면) · 맨 위로 (좁은 화면) -->
+  <nav class="snav" aria-label="섹션 이동">
+    <a href="#about" data-sec="about"><i></i>01 소개</a>
+    <a href="#viewer" data-sec="viewer"><i></i>02 3D 체험</a>
+    <a href="#scenario" data-sec="scenario"><i></i>03 시나리오</a>
+    <a href="#points" data-sec="points"><i></i>04 포인트</a>
+    <a href="#location" data-sec="location"><i></i>05 위치</a>
+    <a href="#detail" data-sec="detail"><i></i>06 상세</a>
+  </nav>
+  <a class="totop" href="#hero" aria-label="맨 위로"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
+
+  <footer>
+    <div class="wrap">
+      <div>
+        <a class="logo" href="../index.html" aria-label="소속 조 페이지로 이동"><img src="./assets/images/logo.webp" alt="HEY GANGNAM"></a>
+        <p>2030 HEY GANGNAM · PRODUCT 01 독립 블루투스 비상 컨트롤 배지</p>
+      </div>
+      <span class="cp">Designed by 이다호 (2024141055) · 2030 FUTURE WORLD</span>
+    </div>
+  </footer>
+
+  <script>
+  /* 파일 연결 점검: CSS가 안 불러와졌으면(압축을 풀지 않고 열었거나 index.html만 옮긴 경우) 안내 표시 */
+  (function () {
+    var bg = getComputedStyle(document.body).backgroundColor;
+    if (bg === 'rgb(241, 239, 246)') return;
+    document.documentElement.classList.remove('js');
+    var l = document.getElementById('loader'); if (l) l.style.display = 'none';
+    var n = document.createElement('div');
+    n.setAttribute('role', 'alert');
+    n.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:999;padding:16px 20px;background:#8651DF;color:#fff;font:15px/1.6 sans-serif';
+    n.innerHTML = '<b>페이지 구성 파일(CSS·이미지)을 찾지 못했습니다.</b><br>zip 파일을 먼저 <b>압축 풀기</b> 한 뒤, <b>PRODUCT01 폴더 전체</b>(assets 폴더 포함)를 그대로 두고 그 안의 index.html을 열어 주세요.';
+    document.body.insertBefore(n, document.body.firstChild);
+  })();
+  </script>
+  <script src="./assets/js/viewer.js" charset="utf-8"></script>
+  <script src="./assets/js/main.js" charset="utf-8"></script>
+</body>
+</html>
