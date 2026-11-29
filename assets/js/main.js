@@ -630,4 +630,34 @@
               c.style.setProperty('--cover', b ? Math.min(1, Math.max(0, 1 - (b.top - a.top) / a.height)).toFixed(3) : 0);
             }));
   })();
+
+  /* =========================================================
+     암전 장면: 스크롤 진행도에 따라
+     화면이 꺼짐(깜빡임) → 첫 문장 → 재난 문자 팝업 → 다음 내용이 올라오며 원래 화면으로
+  ========================================================= */
+  (function () {
+    const sec = $('#blackout'); if (!sec || RM) return;
+    const lay = $('.bo-layer', sec);
+    const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+    let wasDark = false, wasPop = false;
+    onFrame(() => {
+      const r = sec.getBoundingClientRect();
+      return { p: (innerHeight * 0.0 - r.top) / Math.max(1, r.height - innerHeight), live: r.top < innerHeight && r.bottom > 0 };
+    }, ({ p, live }) => {
+      sec.classList.toggle('bo-live', live);
+      if (!live) { lay.style.setProperty('--bo', 0); wasDark = wasPop = false; sec.classList.remove('popped'); return; }
+      const bo = ss(0.02, 0.14, p) * (1 - ss(0.97, 1.32, p));          /* 다음 내용이 올라오며 밝아짐 */
+      const l1 = ss(0.18, 0.30, p) * (1 - ss(0.44, 0.52, p));
+      const pop = ss(0.46, 0.58, p) * (1 - ss(0.90, 1.02, p));
+      lay.style.setProperty('--bo', bo.toFixed(3));
+      lay.style.setProperty('--l1', l1.toFixed(3));
+      lay.style.setProperty('--pop', pop.toFixed(3));
+      const dark = bo > 0.6;
+      if (dark && !wasDark) { sec.classList.remove('flick'); void sec.offsetWidth; sec.classList.add('flick'); }
+      wasDark = dark;
+      const pp = pop > 0.9;
+      if (pp !== wasPop) sec.classList.toggle('popped', pp);
+      wasPop = pp;
+    });
+  })();
 })();

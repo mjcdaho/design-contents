@@ -20,8 +20,8 @@
         ├── css/style.css
         ├── js/viewer.js, main.js
         ├── fonts/ (PretendardVariable.woff2 넣기)
-        ├── images/ product-hero(첫 화면 장면) / front / side / back / detail-01(경광등) / detail-02(아이소) .webp, scenario-01~05-poster.webp(영상 첫 장면), scenario-05.webp(사용 위치 사진), logo.webp(HEY GANGNAM 조 로고)
-        ├── videos/ product-scenario-01~05.mp4 (H.264 · 소리 없음 · 자동 반복 재생)
+        ├── images/ product-hero(첫 화면 장면) / front / side / back / detail-01(경광등) / detail-02(아이소) .webp, scenario-01~06-poster.webp(영상 첫 장면), scenario-05.webp(사용 위치 사진), logo.webp(HEY GANGNAM 조 로고)
+        ├── videos/ product-scenario-01~06.mp4 (H.264 · 소리 없음 · 자동 반복 재생)
         └── models/product.glb   (제공 STL → GLB 변환, STL 면 색상 기준 부품 분리)
                    product-glb-embed.js (같은 모델의 내장본 · 더블클릭 실행용)
     start-local-server.cmd / .command  (로컬 서버 실행)
